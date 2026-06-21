@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love Game Firna - BEYOND GOD MODE</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background: radial-gradient(circle at top, #020008, #000);
+    font-family: Arial;
+    color:white;
+}
+
+/* STAR LAYERS (PARALLAX FEEL) */
+.star{
+    position:absolute;
+    width:2px;
+    height:2px;
+    background:#ff4da6;
+    opacity:0.2;
+    animation: drift linear infinite;
+}
+
+@keyframes drift{
+    from{transform:translateY(0px);}
+    to{transform:translateY(20px);}
+}
+
+/* HUD */
+#score{
+    position:absolute;
+    top:10px;
+    width:100%;
+    text-align:center;
+    font-size:15px;
+    color:#ffb3d9;
+    text-shadow:0 0 10px #ff2e88;
+}
+
+/* PLAYER */
+#player{
+    width:28px;
+    height:28px;
+    background: radial-gradient(circle, #ff2e63, #1a0010);
+    position:absolute;
+    bottom:25px;
+    left:50%;
+    transform:translateX(-50%);
+    border-radius:50%;
+    box-shadow:0 0 25px #ff2e63;
+}
+
+/* ITEM */
+.item{
+    position:absolute;
+    font-size:20px;
+    filter: drop-shadow(0 0 6px #ff4da6);
+}
+
+/* INTRO */
+#intro{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background: radial-gradient(circle, #0a0014, #000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+    transition:2s;
+}
+
+#intro h1{
+    font-size:34px;
+    text-shadow:0 0 20px #ff2e88;
+}
+
+#intro button{
+    padding:10px 18px;
+    border:none;
+    border-radius:10px;
+    background:#ff2e63;
+    color:white;
+    cursor:pointer;
+    box-shadow:0 0 20px #ff2e63;
+}
+
+/* END */
+#end{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    background: radial-gradient(circle, #06000f, #000);
+    opacity:0;
+    transition:4s;
+}
+
+#end.show{opacity:1;}
+
+#title{
+    font-size:60px;
+    text-shadow:0 0 50px #ffffff;
+    transform:scale(0.6);
+    opacity:0;
+    animation:zoom 3s forwards;
+}
+
+@keyframes zoom{
+    to{transform:scale(1);opacity:1;}
+}
+
+#text{
+    max-width:700px;
+    font-size:18px;
+    line-height:1.8;
+    color:#ffb3d9;
+    opacity:0;
+    animation:fade 2s forwards;
+    animation-delay:2.5s;
+}
+
+@keyframes fade{
+    to{opacity:1;}
+}
+
+/* FLOWER REAL FEEL */
+.flower{
+    position:absolute;
+    font-size:22px;
+    animation:fall 5s linear forwards;
+    filter: drop-shadow(0 0 6px #ff4da6);
+}
+
+@keyframes fall{
+    from{transform:translateY(-10vh) rotate(0deg);opacity:1;}
+    to{transform:translateY(110vh) rotate(180deg);opacity:0;}
+}
+
+</style>
+</head>
+<body>
+
+<div id="intro">
+    <h1>💖 FIRNA CANTIK AND IMUT</h1>
+    <button onclick="start()">ENTER</button>
+</div>
+
+<div id="score">Score: 0</div>
+<div id="player"></div>
+
+<div id="end">
+    <div id="title">I LOVE YOU FIRNA 💖</div>
+    <div id="text">
+        Ini bukan sekadar permainan.<br><br>
+        Ini adalah potongan kecil dari sesuatu yang tidak pernah selesai.<br><br>
+        Tapi selalu ada, setiap kali kamu membuka layar ini.
+    </div>
+</div>
+
+<script>
+
+let score=0;
+let started=false;
+let player=document.getElementById("player");
+
+/* AUDIO CORE */
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+
+document.body.addEventListener("click",()=>ctx.resume());
+
+function music(){
+    let notes=[262,311,392,523,659,784,659,523,392];
+    let i=0;
+
+    setInterval(()=>{
+        if(!started) return;
+
+        let o=new OscillatorNode(ctx);
+        let g=new GainNode(ctx);
+
+        o.type="sine";
+        o.frequency.value=notes[i];
+
+        g.gain.value=0.02;
+
+        o.connect(g);
+        g.connect(ctx.destination);
+
+        o.start();
+        o.stop(ctx.currentTime+0.7);
+
+        i=(i+1)%notes.length;
+    },700);
+}
+
+/* SOUND */
+function sound(){
+    let o=new OscillatorNode(ctx);
+    let g=new GainNode(ctx);
+
+    o.type="sine";
+    o.frequency.value=440;
+
+    g.gain.value=0.015;
+
+    o.connect(g);
+    g.connect(ctx.destination);
+
+    o.start();
+    o.stop(ctx.currentTime+0.1);
+}
+
+/* START */
+function start(){
+    document.getElementById("intro").style.display="none";
+    started=true;
+    music();
+}
+
+/* MOVE */
+document.addEventListener("mousemove",(e)=>{
+    if(!started) return;
+    player.style.left=(e.clientX-14)+"px";
+});
+
+/* SPAWN */
+function spawn(){
+    if(!started) return;
+
+    let i=document.createElement("div");
+    i.className="item";
+
+    let arr=["💖","🌸","⭐","🖤"];
+    let pick=arr[Math.floor(Math.random()*arr.length)];
+
+    i.innerHTML=pick;
+    i.style.left=Math.random()*window.innerWidth+"px";
+    i.style.top="-20px";
+
+    document.body.appendChild(i);
+
+    let fall=setInterval(()=>{
+
+        let t=parseFloat(i.style.top);
+        i.style.top=(t+3.8)+"px";
+
+        let p=player.getBoundingClientRect();
+        let r=i.getBoundingClientRect();
+
+        if(!(r.right<p.left||r.left>p.right||r.bottom<p.top||r.top>p.bottom)){
+
+            if(pick==="🖤") score--;
+            else{
+                score++;
+                sound();
+            }
+
+            document.getElementById("score").innerText="Score: "+score;
+
+            i.remove();
+            clearInterval(fall);
+
+            if(score>=7){
+                endGame();
+            }
+        }
+
+        if(t>window.innerHeight){
+            i.remove();
+            clearInterval(fall);
+        }
+
+    },16);
+}
+
+/* END CINEMATIC */
+function endGame(){
+
+    document.getElementById("end").style.display="flex";
+    setTimeout(()=>document.getElementById("end").classList.add("show"),200);
+
+    setInterval(()=>{
+        let f=document.createElement("div");
+        f.className="flower";
+        f.innerHTML="🌸";
+        f.style.left=Math.random()*100+"vw";
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),5000);
+    },90);
+}
+
+/* STAR FIELD DEEP */
+for(let i=0;i<160;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.left=Math.random()*100+"vw";
+    s.style.top=Math.random()*100+"vh";
+    s.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(s);
+}
+
+/* LOOP */
+setInterval(spawn,340);
+
+</script>
+
+</body>
+</html>
